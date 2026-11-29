@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../models/attendance_model.dart';
@@ -27,6 +28,8 @@ class AbsensiCard extends StatefulWidget {
 class _AbsensiCardState extends State<AbsensiCard> {
   /// null = belum absen. Contoh isi: 'Hadir · Luring', 'Izin', 'Sakit'.
   String? _hasil;
+  Timer? _countdownTimer;
+  Duration? _remaining;
 
   @override
   void initState() {
@@ -42,7 +45,16 @@ class _AbsensiCardState extends State<AbsensiCard> {
     }
   }
 
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
   void _syncWithSession() {
+    _countdownTimer?.cancel();
+    _remaining = null;
+
     final s = widget.activeSession;
     if (s != null && s.sudahAbsen) {
       if (s.notes != null && s.notes!.isNotEmpty) {
@@ -59,6 +71,25 @@ class _AbsensiCardState extends State<AbsensiCard> {
     } else {
       _hasil = null;
     }
+
+    if (s?.expiresAt != null) {
+      _updateRemaining(s!.expiresAt!);
+      _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        _updateRemaining(s.expiresAt!);
+      });
+    }
+  }
+
+  void _updateRemaining(DateTime expiresAt) {
+    final diff = expiresAt.difference(DateTime.now());
+    if (diff.isNegative) {
+      _countdownTimer?.cancel();
+      setState(() => _remaining = Duration.zero);
+      widget.onAttendanceChanged?.call();
+      return;
+    }
+    setState(() => _remaining = diff);
   }
 
   int get _classId => widget.activeSession?.classId ?? 0;
@@ -68,7 +99,15 @@ class _AbsensiCardState extends State<AbsensiCard> {
     if (s == null) return '';
     return '${s.room} · ${s.schedule}';
   }
-  String get _batas => widget.activeSession?.batas ?? 'Sesi Aktif';
+
+  String get _batas {
+    final base = widget.activeSession?.batas ?? 'Sesi Aktif';
+    if (_remaining == null) return base;
+    if (_remaining == Duration.zero) return 'Waktu habis';
+    final mins = _remaining!.inMinutes;
+    final secs = _remaining!.inSeconds % 60;
+    return '$base · ${mins}m ${secs.toString().padLeft(2, '0')}d';
+  }
 
   Future<void> _absen() async {
     final pilihan = await showGeneralDialog<String>(

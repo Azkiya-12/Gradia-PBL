@@ -375,9 +375,11 @@ class _BarisMatkulState extends State<_BarisMatkul> {
                               color: const Color(0xFFECFDF5),
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
-                              'Dibuka',
-                              style: TextStyle(
+                            child: Text(
+                              mk.expiresAt != null
+                                  ? 'Dibuka · s/d ${mk.expiresAt!.hour.toString().padLeft(2, '0')}:${mk.expiresAt!.minute.toString().padLeft(2, '0')}'
+                                  : 'Dibuka',
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: Color(0xFF059669),

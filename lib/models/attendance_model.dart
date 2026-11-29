@@ -4,7 +4,10 @@ class ActiveSession {
   final String code;
   final String schedule;
   final String room;
+  final int pertemuan;
   final String batas;
+  final int? durationMinutes;
+  final DateTime? expiresAt;
   final bool sudahAbsen;
   final String? status;
   final String? notes;
@@ -15,13 +18,17 @@ class ActiveSession {
     required this.code,
     required this.schedule,
     required this.room,
+    this.pertemuan = 1,
     required this.batas,
+    this.durationMinutes,
+    this.expiresAt,
     required this.sudahAbsen,
     this.status,
     this.notes,
   });
 
   factory ActiveSession.fromJson(Map<String, dynamic> json) {
+    final rawExpires = json['expires_at']?.toString();
     return ActiveSession(
       classId: json['class_id'] is int
           ? json['class_id']
@@ -30,7 +37,16 @@ class ActiveSession {
       code: json['code']?.toString() ?? '',
       schedule: json['schedule']?.toString() ?? '',
       room: json['room']?.toString() ?? '',
-      batas: json['batas']?.toString() ?? 'Ditutup 10:15',
+      pertemuan: json['pertemuan'] is int
+          ? json['pertemuan']
+          : int.tryParse(json['pertemuan']?.toString() ?? '1') ?? 1,
+      batas: json['batas']?.toString() ?? 'Sesi Aktif',
+      durationMinutes: json['duration_minutes'] is int
+          ? json['duration_minutes']
+          : int.tryParse(json['duration_minutes']?.toString() ?? ''),
+      expiresAt: rawExpires != null && rawExpires.isNotEmpty
+          ? DateTime.tryParse(rawExpires)?.toLocal()
+          : null,
       sudahAbsen: json['sudahAbsen'] == true,
       status: json['status']?.toString(),
       notes: json['notes']?.toString(),
@@ -52,6 +68,9 @@ class CourseAttendance {
   final int persen;
   final String keterangan;
   final bool dibuka;
+  final int? activePertemuan;
+  final int? durationMinutes;
+  final DateTime? expiresAt;
 
   CourseAttendance({
     required this.classId,
@@ -67,9 +86,13 @@ class CourseAttendance {
     required this.persen,
     required this.keterangan,
     required this.dibuka,
+    this.activePertemuan,
+    this.durationMinutes,
+    this.expiresAt,
   });
 
   factory CourseAttendance.fromJson(Map<String, dynamic> json) {
+    final rawExpires = json['expires_at']?.toString();
     return CourseAttendance(
       classId: json['class_id'] is int
           ? json['class_id']
@@ -98,6 +121,15 @@ class CourseAttendance {
           : int.tryParse(json['persen']?.toString() ?? '0') ?? 0,
       keterangan: json['keterangan']?.toString() ?? '',
       dibuka: json['dibuka'] == true,
+      activePertemuan: json['active_pertemuan'] is int
+          ? json['active_pertemuan']
+          : int.tryParse(json['active_pertemuan']?.toString() ?? ''),
+      durationMinutes: json['duration_minutes'] is int
+          ? json['duration_minutes']
+          : int.tryParse(json['duration_minutes']?.toString() ?? ''),
+      expiresAt: rawExpires != null && rawExpires.isNotEmpty
+          ? DateTime.tryParse(rawExpires)?.toLocal()
+          : null,
     );
   }
 }
