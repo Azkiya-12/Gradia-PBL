@@ -21,7 +21,10 @@ class NotificationItem {
     DateTime? parsedDate;
     if (json['created_at'] != null) {
       try {
-        parsedDate = DateTime.tryParse(json['created_at'].toString());
+        final raw = json['created_at'].toString().trim();
+        final hasTz = RegExp(r'(Z|[+-]\d{2}:?\d{2})$').hasMatch(raw);
+        final normalized = hasTz ? raw : '${raw.replaceFirst(' ', 'T')}Z';
+        parsedDate = DateTime.tryParse(normalized)?.toLocal();
       } catch (_) {}
     }
 

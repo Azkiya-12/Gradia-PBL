@@ -49,6 +49,22 @@ class _NilaiScreenState extends State<NilaiScreen> {
     super.dispose();
   }
 
+  String _formatSemesterLabel(String academicYear) {
+    final trimmed = academicYear.trim();
+    final match = RegExp(r'^(\d{4}/\d{4})\s+(Ganjil|Genap)$', caseSensitive: false)
+        .firstMatch(trimmed);
+    if (match != null) {
+      final year = match.group(1)!;
+      final termRaw = match.group(2)!.toLowerCase();
+      final term = termRaw == 'ganjil' ? 'Ganjil' : 'Genap';
+      return 'Semester $term $year';
+    }
+    if (trimmed.toLowerCase().startsWith('semester ')) {
+      return trimmed;
+    }
+    return 'Semester $trimmed';
+  }
+
   Future<void> _loadGrades() async {
     try {
       final grades = await GradeService.getGrades();
@@ -57,7 +73,7 @@ class _NilaiScreenState extends State<NilaiScreen> {
       final Map<String, List<MataKuliah>> grouped = {};
 
       for (final g in grades) {
-        final semLabel = 'Semester ${g.academicYear}';
+        final semLabel = _formatSemesterLabel(g.academicYear);
         grouped.putIfAbsent(semLabel, () => []);
         grouped[semLabel]!.add(MataKuliah.fromGradeCourse(g));
       }
