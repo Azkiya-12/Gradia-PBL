@@ -1,15 +1,16 @@
 import 'dart:convert';
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class ApiConfig {
-  static const String _envApiUrl = String.fromEnvironment('API_URL');
-
-  /// Base URL backend aktif (disamakan dengan frontend-dosen & adb reverse tcp:5001 tcp:5001).
-  /// Dapat dioverride saat build/run via `--dart-define=API_URL=http://<ip>:5001/api`.
+  /// Base URL backend.
+  /// - Di Web / Windows / macOS / Linux: `http://localhost:5001/api`
+  /// - Di Emulator Android: `http://10.0.2.2:5001/api`
+  /// - Di Real Device / LAN: ganti dengan IP laptop
   static String get baseUrl {
-    if (_envApiUrl.isNotEmpty) {
-      return _envApiUrl;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:5001/api';
     }
     return 'http://localhost:5001/api';
   }
@@ -27,9 +28,7 @@ class ApiClient {
   }) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}$path');
     try {
-      final headers = <String, String>{
-        'Content-Type': 'application/json',
-      };
+      final headers = <String, String>{'Content-Type': 'application/json'};
       if (token != null && token.isNotEmpty) {
         headers['Authorization'] = 'Bearer $token';
       }
@@ -68,9 +67,7 @@ class ApiClient {
   }) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}$path');
     try {
-      final headers = <String, String>{
-        'Content-Type': 'application/json',
-      };
+      final headers = <String, String>{'Content-Type': 'application/json'};
       if (token != null && token.isNotEmpty) {
         headers['Authorization'] = 'Bearer $token';
       }
@@ -102,24 +99,16 @@ class ApiClient {
     }
   }
 
-  static Future<Map<String, dynamic>> get(
-    String path, {
-    String? token,
-  }) async {
+  static Future<Map<String, dynamic>> get(String path, {String? token}) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}$path');
     try {
-      final headers = <String, String>{
-        'Content-Type': 'application/json',
-      };
+      final headers = <String, String>{'Content-Type': 'application/json'};
       if (token != null && token.isNotEmpty) {
         headers['Authorization'] = 'Bearer $token';
       }
 
       final response = await _client
-          .get(
-            uri,
-            headers: headers,
-          )
+          .get(uri, headers: headers)
           .timeout(ApiConfig.timeout);
 
       final decoded = jsonDecode(response.body);
@@ -159,11 +148,7 @@ class ApiClient {
         request.headers['Authorization'] = 'Bearer $token';
       }
       request.files.add(
-        http.MultipartFile.fromBytes(
-          'file',
-          fileBytes,
-          filename: fileName,
-        ),
+        http.MultipartFile.fromBytes('file', fileBytes, filename: fileName),
       );
 
       final streamed = await request.send().timeout(
