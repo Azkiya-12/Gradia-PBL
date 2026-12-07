@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../app_colors.dart';
+import '../../models/grade_model.dart';
 import 'detail_penilaian_screen.dart';
 import 'nilai_akademik_screen.dart';
 
@@ -126,26 +127,46 @@ class DetailMataKuliahScreen extends StatelessWidget {
           _PenilaianRow(
             'Tugas Terstruktur',
             'Tugas · $tugasScore (Bobot 30%)',
-            onTap: () => _openDetailPenilaian(context, 'Tugas Terstruktur', mk.tugas),
+            onTap: () => _openDetailPenilaian(
+              context,
+              'Tugas Terstruktur',
+              mk.tugas,
+              mk.tugasItems,
+            ),
           ),
           const Divider(height: 1, color: AppColors.border),
           _PenilaianRow(
             'Ujian Tengah Semester (UTS)',
             'Ujian · $utsScore (Bobot 35%)',
-            onTap: () => _openDetailPenilaian(context, 'UTS', mk.uts),
+            onTap: () => _openDetailPenilaian(
+              context,
+              'UTS',
+              mk.uts,
+              mk.utsItems,
+            ),
           ),
           const Divider(height: 1, color: AppColors.border),
           _PenilaianRow(
             'Ujian Akhir Semester (UAS)',
             'Ujian · $uasScore (Bobot 35%)',
-            onTap: () => _openDetailPenilaian(context, 'UAS', mk.uas),
+            onTap: () => _openDetailPenilaian(
+              context,
+              'UAS',
+              mk.uas,
+              mk.uasItems,
+            ),
           ),
         ],
       ),
     );
   }
 
-  void _openDetailPenilaian(BuildContext context, String component, double? score) {
+  void _openDetailPenilaian(
+    BuildContext context,
+    String component,
+    double? score,
+    List<QuestionGradeItem> items,
+  ) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => DetailPenilaianScreen(
@@ -153,6 +174,7 @@ class DetailMataKuliahScreen extends StatelessWidget {
           judul: '$component · ${mk.namaPendek}',
           nilaiAwal: score,
           komentarAwal: mk.aiFeedback,
+          questionItems: items,
         ),
       ),
     );

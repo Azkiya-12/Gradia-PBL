@@ -1,3 +1,34 @@
+class QuestionGradeItem {
+  final int questionNumber;
+  final String questionTitle;
+  final double score;
+  final double maxScore;
+  final String comment;
+
+  const QuestionGradeItem({
+    required this.questionNumber,
+    required this.questionTitle,
+    required this.score,
+    required this.maxScore,
+    this.comment = '',
+  });
+
+  factory QuestionGradeItem.fromJson(Map<String, dynamic> json) {
+    double parseNum(dynamic v, double fallback) =>
+        v is num ? v.toDouble() : double.tryParse(v?.toString() ?? '') ?? fallback;
+
+    return QuestionGradeItem(
+      questionNumber: json['question_number'] is int
+          ? json['question_number']
+          : int.tryParse(json['question_number']?.toString() ?? '1') ?? 1,
+      questionTitle: json['question_title']?.toString() ?? 'Soal',
+      score: parseNum(json['score'], 0),
+      maxScore: parseNum(json['max_score'], 100),
+      comment: json['comment']?.toString() ?? '',
+    );
+  }
+}
+
 class GradeCourseModel {
   final int classId;
   final String code;
@@ -17,6 +48,9 @@ class GradeCourseModel {
   final String letterGrade;
   final String gradeStatus;
   final String? aiFeedback;
+  final List<QuestionGradeItem> tugasItems;
+  final List<QuestionGradeItem> utsItems;
+  final List<QuestionGradeItem> uasItems;
 
   GradeCourseModel({
     required this.classId,
@@ -37,6 +71,9 @@ class GradeCourseModel {
     required this.letterGrade,
     required this.gradeStatus,
     this.aiFeedback,
+    this.tugasItems = const [],
+    this.utsItems = const [],
+    this.uasItems = const [],
   });
 
   factory GradeCourseModel.fromJson(Map<String, dynamic> json) {
@@ -84,7 +121,20 @@ class GradeCourseModel {
       letterGrade: json['letter_grade']?.toString() ?? 'B',
       gradeStatus: json['grade_status']?.toString() ?? 'Tersimpan',
       aiFeedback: json['ai_feedback']?.toString(),
+      tugasItems: _parseItems(json['question_items'], 'tugas'),
+      utsItems: _parseItems(json['question_items'], 'uts'),
+      uasItems: _parseItems(json['question_items'], 'uas'),
     );
+  }
+
+  static List<QuestionGradeItem> _parseItems(dynamic rawMap, String key) {
+    if (rawMap is! Map) return const [];
+    final list = rawMap[key];
+    if (list is! List) return const [];
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(QuestionGradeItem.fromJson)
+        .toList();
   }
 
   String get shortName {

@@ -288,6 +288,9 @@ class MataKuliah {
   final String? semester;
   final String? academicYear;
   final String? aiFeedback;
+  final List<QuestionGradeItem> tugasItems;
+  final List<QuestionGradeItem> utsItems;
+  final List<QuestionGradeItem> uasItems;
 
   const MataKuliah(
     this.nama,
@@ -305,6 +308,9 @@ class MataKuliah {
     this.semester,
     this.academicYear,
     this.aiFeedback,
+    this.tugasItems = const [],
+    this.utsItems = const [],
+    this.uasItems = const [],
   });
 
   factory MataKuliah.fromGradeCourse(GradeCourseModel g) {
@@ -324,6 +330,9 @@ class MataKuliah {
       semester: 'Semester ${g.semester}',
       academicYear: g.academicYear,
       aiFeedback: g.aiFeedback,
+      tugasItems: g.tugasItems,
+      utsItems: g.utsItems,
+      uasItems: g.uasItems,
     );
   }
 }
