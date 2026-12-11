@@ -14,6 +14,7 @@ class DetailPenilaianScreen extends StatefulWidget {
   final List<QuestionGradeItem> questionItems;
 
   const DetailPenilaianScreen({
+    
     super.key,
     this.judul = 'Tugas Terstruktur',
     this.classId = 0,
